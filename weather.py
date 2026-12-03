@@ -94,3 +94,25 @@ def _http_get_json(url):
         raise WeatherError(f"Weather service returned an unreadable response: {exc}") from exc
 
 
+def geocode_city(city):
+    """Resolve a city name to (latitude, longitude, display name).
+
+    Raises WeatherError if the city cannot be found.
+    """
+    params = urllib.parse.urlencode({"name": city, "count": 1})
+    data = _http_get_json(f"{GEOCODING_URL}?{params}")
+    results = data.get("results") or []
+    if not results:
+        raise WeatherError(
+            f"Could not find a city named '{city}'. "
+            "Check the spelling and try again."
+        )
+    place = results[0]
+    # Build a readable name, e.g. "Bengaluru, Karnataka, India".
+    parts = [place["name"]]
+    for key in ("admin1", "country"):
+        if place.get(key):
+            parts.append(place[key])
+    return place["latitude"], place["longitude"], ", ".join(parts)
+
+
