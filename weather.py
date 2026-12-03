@@ -256,3 +256,26 @@ def format_report(report, source):
     return "\n".join(lines)
 
 
+def main(argv=None):
+    parser = argparse.ArgumentParser(
+        description="Current weather + 3-day forecast for a city (Open-Meteo, no API key)."
+    )
+    parser.add_argument("city", help='City name, e.g. "Bengaluru"')
+    parser.add_argument(
+        "--cache-db", default=DEFAULT_CACHE_DB,
+        help="SQLite cache file (default: %(default)s)",
+    )
+    args = parser.parse_args(argv)
+
+    try:
+        report, source = get_weather(args.city, db_path=args.cache_db)
+    except WeatherError as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        return 1
+
+    print(format_report(report, source))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
