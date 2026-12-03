@@ -239,3 +239,20 @@ def _build_report(place, raw):
     }
 
 
+def format_report(report, source):
+    """Render a report dict as human-readable text."""
+    cur = report["current"]
+    lines = [
+        f"Weather for {report['place']}  (source: {source})",
+        f"  Current: {cur['temperature_c']}°C, {cur['condition']}",
+        f"  Wind: {cur['wind_kmh']} km/h   Humidity: {cur['humidity_pct']}%",
+        "  3-day forecast:",
+    ]
+    for day in report["forecast"]:
+        lines.append(
+            f"    {day['date']}: {day['condition']}, "
+            f"{day['min_c']}°C - {day['max_c']}°C"
+        )
+    return "\n".join(lines)
+
+
