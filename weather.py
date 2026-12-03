@@ -202,6 +202,11 @@ def get_weather(city, db_path=DEFAULT_CACHE_DB, ttl=CACHE_TTL_SECONDS):
         latitude, longitude, place = geocode_city(city)
         raw = fetch_weather(latitude, longitude)
     except WeatherError:
+        if cached is not None:
+            # API is down but we have *something*: serve it and say so.
+            print(f"[warning] live lookup failed -- serving stale cached data "
+                  f"for '{city}' ({int(time.time() - cached[1])}s old)")
+            return cached[0], "stale-cache"
         raise
 
     report = _build_report(place, raw)
