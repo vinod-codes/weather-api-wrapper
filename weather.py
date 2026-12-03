@@ -129,3 +129,21 @@ def fetch_weather(latitude, longitude):
     return _http_get_json(f"{FORECAST_URL}?{params}")
 
 
+# ---------------------------------------------------------------------------
+# SQLite cache
+# ---------------------------------------------------------------------------
+
+def _connect(db_path):
+    """Open the cache DB, creating the table if needed."""
+    os.makedirs(os.path.dirname(db_path) or ".", exist_ok=True)
+    conn = sqlite3.connect(db_path)
+    conn.execute(
+        "CREATE TABLE IF NOT EXISTS weather_cache ("
+        "  city TEXT PRIMARY KEY,"
+        "  payload TEXT NOT NULL,"
+        "  fetched_at REAL NOT NULL"
+        ")"
+    )
+    return conn
+
+
