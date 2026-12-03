@@ -73,3 +73,7 @@ WEATHER_CODES = {
 }
 
 
+class WeatherError(Exception):
+    """Raised for any user-facing failure (unknown city, API down, ...)."""
+
+
