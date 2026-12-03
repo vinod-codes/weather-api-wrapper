@@ -214,3 +214,28 @@ def get_weather(city, db_path=DEFAULT_CACHE_DB, ttl=CACHE_TTL_SECONDS):
     return report, "live"
 
 
+def _build_report(place, raw):
+    """Shape the raw Open-Meteo JSON into the report we print/store."""
+    current = raw["current"]
+    daily = raw["daily"]
+    forecast = [
+        {
+            "date": daily["time"][i],
+            "condition": WEATHER_CODES.get(daily["weather_code"][i], "Unknown"),
+            "max_c": daily["temperature_2m_max"][i],
+            "min_c": daily["temperature_2m_min"][i],
+        }
+        for i in range(len(daily["time"]))
+    ]
+    return {
+        "place": place,
+        "current": {
+            "temperature_c": current["temperature_2m"],
+            "condition": WEATHER_CODES.get(current["weather_code"], "Unknown"),
+            "wind_kmh": current["wind_speed_10m"],
+            "humidity_pct": current["relative_humidity_2m"],
+        },
+        "forecast": forecast,
+    }
+
+
