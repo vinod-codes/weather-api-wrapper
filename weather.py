@@ -147,3 +147,18 @@ def _connect(db_path):
     return conn
 
 
+def cache_get(db_path, city):
+    """Return (payload, fetched_at) for a city, or None if not cached."""
+    conn = _connect(db_path)
+    try:
+        row = conn.execute(
+            "SELECT payload, fetched_at FROM weather_cache WHERE city = ?",
+            (city.lower(),),
+        ).fetchone()
+    finally:
+        conn.close()
+    if row is None:
+        return None
+    return json.loads(row[0]), row[1]
+
+
