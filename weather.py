@@ -116,3 +116,16 @@ def geocode_city(city):
     return place["latitude"], place["longitude"], ", ".join(parts)
 
 
+def fetch_weather(latitude, longitude):
+    """Fetch current conditions + 3-day forecast for coordinates."""
+    params = urllib.parse.urlencode({
+        "latitude": latitude,
+        "longitude": longitude,
+        "current": "temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m",
+        "daily": "weather_code,temperature_2m_max,temperature_2m_min",
+        "forecast_days": 3,
+        "timezone": "auto",
+    })
+    return _http_get_json(f"{FORECAST_URL}?{params}")
+
+
