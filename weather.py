@@ -176,3 +176,36 @@ def cache_put(db_path, city, payload):
         conn.close()
 
 
+# ---------------------------------------------------------------------------
+# High-level lookup: cache first, live API second, stale cache as fallback
+# ---------------------------------------------------------------------------
+
+def get_weather(city, db_path=DEFAULT_CACHE_DB, ttl=CACHE_TTL_SECONDS):
+    """Return (report, source) where source is 'cache', 'live' or 'stale-cache'.
+
+    report is a dict with keys: place, current, forecast (list of dicts).
+    Raises WeatherError on unknown city or when neither live nor cached
+    data is available.
+    """
+    cached = cache_get(db_path, city)
+    if cached is not None:
+        payload, fetched_at = cached
+        if time.time() - fetched_at < ttl:
+            print(f"[cache hit] '{city}' served from cache "
+                  f"({int(time.time() - fetched_at)}s old, TTL {ttl}s)")
+            return payload, "cache"
+        print(f"[cache miss] cached data for '{city}' is "
+              f"{int(time.time() - fetched_at)}s old (TTL {ttl}s) -- refetching")
+
+    print(f"[cache miss] fetching live data for '{city}'...")
+    try:
+        latitude, longitude, place = geocode_city(city)
+        raw = fetch_weather(latitude, longitude)
+    except WeatherError:
+        raise
+
+    report = _build_report(place, raw)
+    cache_put(db_path, city, report)
+    return report, "live"
+
+
