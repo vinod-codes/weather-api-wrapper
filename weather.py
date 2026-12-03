@@ -77,3 +77,13 @@ class WeatherError(Exception):
     """Raised for any user-facing failure (unknown city, API down, ...)."""
 
 
+def _http_get_json(url):
+    """GET a URL and parse the JSON body. Raises WeatherError on failure."""
+    try:
+        request = urllib.request.Request(url, headers={"User-Agent": "weather-api-wrapper/1.0"})
+        with urllib.request.urlopen(request, timeout=10) as response:
+            return json.loads(response.read().decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        raise WeatherError(f"Weather service returned HTTP {exc.code} for {url}") from exc
+
+
