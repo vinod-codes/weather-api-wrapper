@@ -162,3 +162,17 @@ def cache_get(db_path, city):
     return json.loads(row[0]), row[1]
 
 
+def cache_put(db_path, city, payload):
+    """Store a payload for a city (overwrites any previous entry)."""
+    conn = _connect(db_path)
+    try:
+        conn.execute(
+            "INSERT OR REPLACE INTO weather_cache (city, payload, fetched_at)"
+            " VALUES (?, ?, ?)",
+            (city.lower(), json.dumps(payload), time.time()),
+        )
+        conn.commit()
+    finally:
+        conn.close()
+
+
