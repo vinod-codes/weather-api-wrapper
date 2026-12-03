@@ -85,5 +85,12 @@ def _http_get_json(url):
             return json.loads(response.read().decode("utf-8"))
     except urllib.error.HTTPError as exc:
         raise WeatherError(f"Weather service returned HTTP {exc.code} for {url}") from exc
+    except urllib.error.URLError as exc:
+        raise WeatherError(
+            f"Could not reach the weather service ({exc.reason}). "
+            "Check your internet connection and try again."
+        ) from exc
+    except (json.JSONDecodeError, UnicodeDecodeError) as exc:
+        raise WeatherError(f"Weather service returned an unreadable response: {exc}") from exc
 
 
