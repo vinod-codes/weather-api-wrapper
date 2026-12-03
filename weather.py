@@ -29,3 +29,13 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+GEOCODING_URL = "https://geocoding-api.open-meteo.com/v1/search"
+FORECAST_URL = "https://api.open-meteo.com/v1/forecast"
+
+# Cache lives for 10 minutes (600 seconds).
+CACHE_TTL_SECONDS = 600
+
+DEFAULT_CACHE_DB = os.path.expanduser(
+    "~/.cache/weather-api-wrapper/weather_cache.db"
+)
+
